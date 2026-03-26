@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Simulasi Artha Untung</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            background: #1e293b;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            padding: 30px 25px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h2 {
+            font-size: 22px;
+            color: #f8fafc;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+        }
+        .input-wrapper {
+            position: relative;
+        }
+        .input-prefix {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 15px 14px 45px;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #f8fafc;
+            background-color: #0f172a;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+        .quick-chips {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .quick-chips::-webkit-scrollbar {
+            display: none;
+        }
+        .chip {
+            background-color: #334155;
+            color: #cbd5e1;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s;
+        }
+        .chip:hover {
+            background-color: #475569;
+        }
+        .chip.active {
+            background-color: #f59e0b;
+            color: #1e293b;
+            font-weight: 600;
+        }
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+        }
+        .toggle-btn {
+            flex: 1;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .toggle-btn.active {
+            background-color: #6366f1;
+            border-color: #6366f1;
+            color: #ffffff;
+        }
+        .error-msg {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 20px;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: none;
+        }
+        .result-container {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .result-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .result-card.nasabah {
+            border-top: 4px solid #6366f1;
+        }
+        .result-card.marketing {
+            border-top: 4px solid #10b981;
+        }
+        .result-card h3 {
+            font-size: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .result-card.nasabah h3 { color: #6366f1; }
+        .result-card.marketing h3 { color: #047857; }
+        .result-card .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .result-card .result-row span { color: #475569; }
+        .result-card .result-row strong { color: #0f172a; }
+        .result-card .result-row.highlight {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 0 -10px;
+        }
+        .result-card.nasabah .result-row.highlight { background-color: #eef2ff; }
+        .result-card.nasabah .result-row.highlight strong { color: #6366f1; font-size: 15px;}
+        .result-card.marketing .result-row.highlight { background-color: #ecfdf5; }
+        .result-card.marketing .result-row.highlight strong { color: #047857; font-size: 15px;}
+        .result-card .divider {
+            height: 1px;
+            background-color: #e2e8f0;
+            margin: 15px 0;
+        }
+        .text-red { color: #ef4444 !important; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h2>Simulasi Artha Untung</h2>
+        <p>PT BPR ARTHA PAMENANG</p>
+    </div>
+
+    <div class="form-group">
+        <label for="setoran">Setoran Awal</label>
+        <div class="input-wrapper">
+            <span class="input-prefix">Rp</span>
+            <input type="text" id="setoran" inputmode="numeric" value="8.000.000">
+        </div>
+        <div class="quick-chips">
+            <button class="chip active" data-val="8000000">Min 8 Juta</button>
+            <button class="chip" data-val="10000000">10 Juta</button>
+            <button class="chip" data-val="50000000">50 Juta</button>
+            <button class="chip" data-val="100000000">100 Juta</button>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>Jangka Waktu (Tenor)</label>
+        <div class="toggle-group">
+            <div class="toggle-btn active" data-tenor="3">3 Bulan (3.5%)</div>
+            <div class="toggle-btn" data-tenor="6">6 Bulan (3.75%)</div>
+        </div>
+    </div>
+
+    <div id="errorMsg" class="error-msg">Setoran awal tidak valid. Minimal Rp 8.000.000!</div>
+
+    <div id="resultContainer" class="result-container">
+        <div class="result-card nasabah">
+            <h3>👤 Keuntungan Nasabah</h3>
+            <div class="result-row">
+                <span>Setoran Awal</span>
+                <strong id="outSetoran">Rp 0</strong>
+            </div>
+            <div class="divider"></div>
+            <div class="result-row">
+                <span>Bunga Net / Bulan</span>
+                <strong id="outBungaBulan">Rp 0</strong>
+            </div>
+            <div class="result-row highlight">
+                <span>Total Bunga (<span class="outTenor">0</span> Bln)</span>
+                <strong id="outBungaTotal">Rp 0</strong>
+            </div>
+        </div>
+
+        <div class="result-card marketing">
+            <h3>💼 Estimasi Komisi AO</h3>
+            <div class="result-row">
+                <span>Komisi Kotor / Bulan</span>
+                <strong id="outKomisiKotorBulan">Rp 0</strong>
+            </div>
+            <div class="result-row">
+                <span>Potongan PPh 21 (2.5%)</span>
+                <strong id="outPajakKomisiBulan" class="text-red">- Rp 0</strong>
+            </div>
+            <div class="divider"></div>
+            <div class="result-row">
+                <span>Komisi Net / Bulan</span>
+                <strong id="outKomisiBulan">Rp 0</strong>
+            </div>
+            <div class="result-row highlight">
+                <span>Total Komisi (<span class="outTenor">0</span> Bln)</span>
+                <strong id="outKomisiTotal">Rp 0</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const inputSetoran = document.getElementById('setoran');
+    const chips = document.querySelectorAll('.chip');
+    const toggleBtns = document.querySelectorAll('.toggle-btn');
+    const errorMsg = document.getElementById('errorMsg');
+    const resultContainer = document.getElementById('resultContainer');
+    
+    const els = {
+        setoran: document.getElementById('outSetoran'),
+        bungaBulan: document.getElementById('outBungaBulan'),
+        bungaTotal: document.getElementById('outBungaTotal'),
+        komisiKotorBulan: document.getElementById('outKomisiKotorBulan'),
+        pajakKomisiBulan: document.getElementById('outPajakKomisiBulan'),
+        komisiBulan: document.getElementById('outKomisiBulan'),
+        komisiTotal: document.getElementById('outKomisiTotal'),
+        tenorLabels: document.querySelectorAll('.outTenor')
+    };
+
+    let currentTenor = 3;
+
+    const formatRp = (angka) => "Rp " + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+    function formatInput(val) {
+        let numericVal = val.replace(/[^,\d]/g, '');
+        let split = numericVal.split(',');
+        let sisa = split[0].length % 3;
+        let rupiah = split[0].substr(0, sisa);
+        let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
+        if (ribuan) {
+            let separator = sisa ? '.' : '';
+            rupiah += separator + ribuan.join('.');
+        }
+        return rupiah;
+    }
+
+    function calculate() {
+        let rawSetoran = inputSetoran.value.replace(/\./g, '');
+        let setoran = parseFloat(rawSetoran);
+
+        if (isNaN(setoran) || setoran < 8000000) {
+            errorMsg.style.display = 'block';
+            resultContainer.style.display = 'none';
+            return;
+        }
+
+        errorMsg.style.display = 'none';
+        resultContainer.style.display = 'block';
+
+        let bunga_pa = (currentTenor === 3) ? 0.035 : 0.0375;
+        let bunga_kotor_bulan = (setoran * bunga_pa * 30) / 365;
+        let bunga_net_bulan = Math.round(bunga_kotor_bulan * 0.80);
+        let bunga_net_total = bunga_net_bulan * currentTenor;
+
+        let komisi_kotor_bulan_asli = (setoran * 0.005) / 12; 
+        let komisi_kotor_bulan = Math.round(komisi_kotor_bulan_asli);
+        let pajak_komisi_bulan = Math.round(komisi_kotor_bulan_asli * 0.025);
+        let komisi_net_bulan = komisi_kotor_bulan - pajak_komisi_bulan;
+        let komisi_net_total = komisi_net_bulan * currentTenor;
+
+        els.setoran.textContent = formatRp(setoran);
+        els.bungaBulan.textContent = formatRp(bunga_net_bulan);
+        els.bungaTotal.textContent = formatRp(bunga_net_total);
+        
+        els.komisiKotorBulan.textContent = formatRp(komisi_kotor_bulan);
+        els.pajakKomisiBulan.textContent = "- " + formatRp(pajak_komisi_bulan);
+        els.komisiBulan.textContent = formatRp(komisi_net_bulan);
+        els.komisiTotal.textContent = formatRp(komisi_net_total);
+        
+        els.tenorLabels.forEach(label => label.textContent = currentTenor);
+    }
+
+    inputSetoran.addEventListener('focus', function() {
+        this.value = '';
+        chips.forEach(c => c.classList.remove('active'));
+    });
+
+    inputSetoran.addEventListener('blur', function() {
+        if (this.value === '' || parseFloat(this.value.replace(/\./g, '')) < 8000000) {
+            this.value = '8.000.000';
+            chips[0].classList.add('active');
+            calculate();
+        }
+    });
+
+    inputSetoran.addEventListener('input', function() {
+        this.value = formatInput(this.value);
+        chips.forEach(c => c.classList.remove('active'));
+        calculate();
+    });
+
+    chips.forEach(chip => {
+        chip.addEventListener('click', function() {
+            chips.forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            let val = this.getAttribute('data-val');
+            inputSetoran.value = formatInput(val);
+            calculate();
+        });
+    });
+
+    toggleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            toggleBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentTenor = parseInt(this.getAttribute('data-tenor'));
+            calculate();
+        });
+    });
+
+    calculate();
+</script>
+
+</body>
+</html>
